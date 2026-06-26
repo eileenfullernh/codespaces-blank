@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INTACT — Eileen Fuller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  /* ── TOKENS ── */
+  :root {
+    --ink:       #1a1a18;
+    --ink-mid:   #3d3d38;
+    --ink-soft:  #6b6b62;
+    --page:      #faf8f4;
+    --page-warm: #f2efe8;
+    --rule:      #dedad2;
+    --accent:    #7a6a3e;
+    --accent-lt: #b8a878;
+    --accent-bg: #f0ead8;
+    --pull:      #4a5e44;
+    --pull-bg:   #eef2ec;
+    --serif:     'Lora', Georgia, serif;
+    --display:   'Playfair Display', Georgia, serif;
+    --sans:      system-ui, -apple-system, sans-serif;
+    --nav-h:     56px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink:       #e8e4dc;
+      --ink-mid:   #c4bfb0;
+      --ink-soft:  #8a8678;
+      --page:      #181814;
+      --page-warm: #201e1a;
+      --rule:      #3a3830;
+      --accent:    #c8aa60;
+      --accent-lt: #8a7640;
+      --accent-bg: #28240e;
+      --pull:      #88a882;
+      --pull-bg:   #161e14;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--nav-h) + 24px);
+    font-size: clamp(16px, 1.1vw, 18px);
+  }
+
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--serif);
+    line-height: 1.68;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── NAV ── */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: var(--nav-h);
+    background: var(--page);
+    border-bottom: 1px solid var(--rule);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 clamp(16px, 4vw, 48px);
+  }
+  .nav-logo {
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .nav-menu-btn {
+    background: none; border: none; cursor: pointer;
+    display: flex; flex-direction: column; gap: 5px;
+    padding: 8px; color: var(--ink);
+  }
+  .nav-menu-btn span {
+    display: block; width: 22px; height: 1.5px;
+    background: currentColor; transition: opacity 0.2s;
+  }
+  .nav-menu-btn:focus-visible { outline: 2px solid var(--accent); border-radius: 2px; }
+
+  /* ── DRAWER ── */
+  .drawer-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.4);
+  }
+  .drawer-backdrop.open { display: block; }
+  .drawer {
+    position: fixed; top: 0; right: -320px; bottom: 0; z-index: 201;
+    width: 300px; max-width: 90vw;
+    background: var(--page);
+    border-left: 1px solid var(--rule);
+    overflow-y: auto;
+    transition: right 0.3s ease;
+    padding: 24px 28px 48px;
+  }
+  .drawer.open { right: 0; }
+  @media (prefers-reduced-motion: reduce) { .drawer { transition: none; } }
+  .drawer-close {
+    background: none; border: none; cursor: pointer;
+    color: var(--ink-soft); font-size: 1.4rem;
+    margin-bottom: 24px; display: block; margin-left: auto;
+    padding: 4px 8px;
+  }
+  .drawer-close:focus-visible { outline: 2px solid var(--accent); }
+  .drawer-section { margin-bottom: 28px; }
+  .drawer-label {
+    font-family: var(--sans);
+    font-size: 0.65rem; font-weight: 700;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 10px; display: block;
+  }
+  .drawer nav a {
+    display: block;
+    font-family: var(--sans);
+    font-size: 0.82rem;
+    color: var(--ink-mid);
+    text-decoration: none;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--rule);
+    transition: color 0.15s;
+  }
+  .drawer nav a:hover { color: var(--accent); }
+  .drawer nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ── LAYOUT ── */
+  main { padding-top: var(--nav-h); }
+
+  .section {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: clamp(48px, 8vw, 96px) clamp(20px, 5vw, 48px);
+  }
+
+  .section-wide {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: clamp(48px, 8vw, 96px) clamp(20px, 5vw, 48px);
+  }
+
+  .section + .section,
+  .section-wide + .section,
+  .section + .section-wide { border-top: 1px solid var(--rule); }
+
+  /* ── COVER ── */
+  .cover {
+    min-height: 100svh;
+    display: flex; flex-direction: column;
+    justify-content: center;
+    padding: clamp(80px, 12vw, 140px) clamp(24px, 6vw, 80px) clamp(48px, 8vw, 80px);
+    border-bottom: 1px solid var(--rule);
+    background: var(--page-warm);
+    position: relative;
+  }
+  .cover-title {
+    font-size: clamp(2.4rem, 7vw, 5.5rem);
+    font-family: var(--display);
+    font-weight: 700; line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 20px;
+  }
+  .cover-sub {
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    color: var(--ink-mid);
+    font-style: italic;
+    margin-bottom: 36px;
+    max-width: 540px;
+  }
+  .cover-byline {
+    font-family: var(--sans);
+    font-size: 0.85rem; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink-mid);
+    margin-bottom: 48px;
+    margin-top: 8px;
+  }
+  .cover-quote {
+    border-left: 3px solid var(--accent);
+    padding-left: 20px;
+    font-size: clamp(0.9rem, 1.6vw, 1.05rem);
+    font-style: italic;
+    color: var(--ink-mid);
+    max-width: 520px;
+    line-height: 1.6;
+  }
+
+  /* ── TYPOGRAPHY ── */
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    font-weight: 700; line-height: 1.15;
+    color: var(--ink); margin-bottom: 8px;
+  }
+  h2 {
+    font-family: var(--display);
+    font-size: clamp(1.3rem, 2.5vw, 1.75rem);
+    font-weight: 400; font-style: italic;
+    color: var(--ink-mid); margin-bottom: 28px;
+  }
+  h3 {
+    font-family: var(--sans);
+    font-size: 0.68rem; font-weight: 700;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 14px; margin-top: 36px;
+  }
+  p { margin-bottom: 1.3em; color: var(--ink-mid); }
+  p:last-child { margin-bottom: 0; }
+  strong { color: var(--ink); font-weight: 600; }
+  em { color: var(--ink-mid); }
+
+  /* ── PART HEADER ── */
+  .part-header {
+    background: var(--ink);
+    color: var(--page);
+    padding: clamp(48px, 8vw, 80px) clamp(24px, 6vw, 80px);
+    border-top: none;
+  }
+  .part-header .part-label {
+    font-family: var(--sans);
+    font-size: 0.65rem; font-weight: 700;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--accent-lt); margin-bottom: 16px; display: block;
+  }
+  .part-header h1 { font-family: var(--display); color: var(--page); font-size: clamp(1.6rem, 3vw, 2.2rem); }
+  .part-header p { color: rgba(255,255,255,0.55); font-style: italic; margin-top: 12px; font-size: 0.92rem; }
+
+  /* ── CHAPTER ── */
+  .chapter-header { margin-bottom: 40px; }
+  .chapter-num {
+    font-family: var(--sans);
+    font-size: 0.65rem; font-weight: 700;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--accent); display: block; margin-bottom: 10px;
+  }
+  .chapter-title {
+    font-family: var(--display);
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 700; line-height: 1.15;
+    color: var(--ink); margin-bottom: 6px;
+  }
+  .chapter-sub {
+    font-style: italic; color: var(--ink-soft);
+    font-size: clamp(0.9rem, 1.5vw, 1.05rem);
+  }
+
+  /* ── MOMENT SCENE ── */
+  .scene {
+    background: var(--page-warm);
+    border-left: 3px solid var(--accent);
+    padding: 24px 28px;
+    margin: 32px 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .scene-label {
+    font-family: var(--sans);
+    font-size: 0.62rem; font-weight: 700;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 12px; display: block;
+  }
+  .scene p { font-size: 0.94rem; }
+
+  /* ── OFF THE CLOCK ── */
+  .off-clock {
+    border: 1px solid var(--rule);
+    padding: 16px 20px;
+    margin: 20px 0;
+    border-radius: 4px;
+    background: var(--page);
+  }
+  .off-clock-label {
+    font-family: var(--sans);
+    font-size: 0.6rem; font-weight: 700;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ink-soft); margin-bottom: 8px; display: block;
+  }
+  .off-clock p { font-size: 0.88rem; font-style: italic; }
+
+  /* ── RESET ITEMS ── */
+  .reset-items { margin: 8px 0 24px; }
+  .reset-item { margin-bottom: 20px; }
+  .reset-item-name {
+    font-family: var(--sans);
+    font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink); margin-bottom: 6px;
+  }
+  .reset-item p { font-size: 0.92rem; }
+
+  /* ── WORDS ── */
+  .words-block { margin: 8px 0 24px; }
+  .words-variant { margin-bottom: 20px; }
+  .words-label {
+    font-family: var(--sans);
+    font-size: 0.6rem; font-weight: 700;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--ink-soft); margin-bottom: 8px; display: block;
+  }
+  .words-text {
+    background: var(--accent-bg);
+    border-left: 2px solid var(--accent);
+    padding: 14px 18px;
+    font-style: italic;
+    font-size: 0.94rem;
+    color: var(--ink);
+    border-radius: 0 3px 3px 0;
+  }
+
+  /* ── CHECK-IN ── */
+  .checkin { margin: 8px 0 24px; }
+  .checkin-q {
+    display: flex; gap: 12px;
+    margin-bottom: 16px; align-items: flex-start;
+  }
+  .checkin-dash {
+    color: var(--accent); font-size: 1.1rem;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .checkin-q p { font-size: 0.92rem; margin: 0; }
+
+  /* ── TAKEAWAY ── */
+  .takeaway {
+    background: var(--pull-bg);
+    border-top: 2px solid var(--pull);
+    padding: 20px 24px;
+    margin-top: 32px;
+    border-radius: 0 0 4px 4px;
+  }
+  .takeaway p {
+    font-size: 0.9rem; font-style: italic;
+    color: var(--pull); font-weight: 500; margin: 0;
+  }
+
+  /* ── FIELD NOTE / MY VERSION ── */
+  .field-note {
+    background: var(--page-warm);
+    border-top: 1px solid var(--ink-soft);
+    border-bottom: 1px solid var(--ink-soft);
+    padding: clamp(32px, 5vw, 56px) clamp(24px, 5vw, 48px);
+    margin: 0;
+  }
+  .field-note-label {
+    font-family: var(--sans);
+    font-size: 0.65rem; font-weight: 700;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--ink-soft); margin-bottom: 20px; display: block;
+  }
+  .field-note p { font-style: italic; font-size: 0.96rem; line-height: 1.8; }
+
+  /* ── TOC ── */
+  .toc { max-width: 600px; }
+  .toc-group { margin-bottom: 32px; }
+  .toc-group-label {
+    font-family: var(--sans);
+    font-size: 0.62rem; font-weight: 700;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent-lt);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 12px; display: block;
+  }
+  .toc-entry {
+    display: flex; align-items: baseline;
+    margin-bottom: 10px; gap: 0;
+  }
+  .toc-entry a {
+    color: var(--ink-mid); text-decoration: none;
+    font-size: 0.92rem; white-space: nowrap;
+    transition: color 0.15s;
+  }
+  .toc-entry a:hover { color: var(--accent); }
+  .toc-entry a:focus-visible { outline: 2px solid var(--accent); }
+  .toc-dots {
+    flex: 1; border-bottom: 1px dotted var(--rule);
+    margin: 0 8px; min-width: 16px; position: relative; top: -4px;
+  }
+  .toc-sub { font-size: 0.8rem; color: var(--ink-soft); font-style: italic; }
+
+  /* ── PATTERN TABLE ── */
+  .pattern-table { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 0.85rem; }
+  .pattern-table th {
+    font-family: var(--sans); font-size: 0.62rem; font-weight: 700;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--ink-soft); text-align: left;
+    padding: 8px 12px; border-bottom: 2px solid var(--rule);
+  }
+  .pattern-table td { padding: 10px 12px; border-bottom: 1px solid var(--rule); color: var(--ink-mid); vertical-align: top; }
+  .pattern-table tr:hover td { background: var(--page-warm); }
+  .pattern-table .group-row td {
+    font-family: var(--sans); font-size: 0.6rem; font-weight: 700;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--accent); padding-top: 16px;
+    background: transparent;
+  }
+  .pattern-table .group-row:hover td { background: transparent; }
+
+  /* ── MODEL & FRAMEWORK ── */
+  .model-step {
+    display: flex; gap: 20px;
+    padding: 20px 0; border-bottom: 1px solid var(--rule);
+    align-items: flex-start;
+  }
+  .model-step:last-child { border-bottom: none; }
+  .model-step-num {
+    font-family: var(--sans); font-size: 0.65rem; font-weight: 700;
+    letter-spacing: 0.1em; color: var(--accent-lt);
+    width: 28px; flex-shrink: 0; padding-top: 3px;
+  }
+  .model-step-body h4 {
+    font-family: var(--sans); font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink); margin-bottom: 6px;
+  }
+  .model-step-body p { font-size: 0.88rem; margin: 0; }
+
+  .model-block {
+    padding: 28px 0; border-bottom: 1px solid var(--rule);
+  }
+  .model-block:last-child { border-bottom: none; }
+  .model-block-label {
+    font-family: var(--sans); font-size: 0.6rem; font-weight: 700;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent-lt); margin-bottom: 8px; display: block;
+  }
+  .model-block h4 {
+    font-size: 1.1rem; font-weight: 400; color: var(--ink); margin-bottom: 8px;
+  }
+  .model-block p { font-size: 0.9rem; }
+  .model-block ul {
+    list-style: none; margin: 8px 0 0; padding: 0;
+  }
+  .model-block ul li {
+    font-size: 0.9rem; color: var(--ink-mid);
+    padding: 4px 0; padding-left: 16px; position: relative;
+  }
+  .model-block ul li::before {
+    content: '—'; position: absolute; left: 0; color: var(--accent-lt);
+  }
+
+  /* ── CLOSING SECTIONS ── */
+  .closing-quote {
+    border-left: 3px solid var(--accent);
+    padding-left: 24px;
+    margin: 32px 0;
+  }
+  .closing-quote p { font-style: italic; font-size: 1.05rem; color: var(--ink); }
+
+  /* ── ABOUT ── */
+  .about-block { max-width: 580px; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    color: rgba(255,255,255,0.75);
+    padding: 48px clamp(20px, 5vw, 48px);
+    text-align: center;
+  }
+  footer .footer-title {
+    font-family: var(--sans); font-size: 0.65rem;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(255,255,255,0.95); margin-bottom: 12px;
+  }
+  footer p { font-size: 0.78rem; line-height: 1.6; color: rgba(255,255,255,0.75); }
+  footer a { color: var(--accent-lt); text-decoration: underline; }
+
+  /* ── UTILITIES ── */
+  .divider { border: none; border-top: 1px solid var(--rule); margin: 0; }
+  .text-accent { color: var(--accent); }
+  .italic { font-style: italic; }
+  .small { font-size: 0.85rem; }
+
+  @media (max-width: 600px) {
+    .pattern-table { font-size: 0.78rem; }
+    .pattern-table th, .pattern-table td { padding: 8px 6px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<header class="nav" role="banner">
+  <a class="nav-logo" href="#cover">INTACT</a>
+  <button class="nav-menu-btn" aria-label="Open navigation" aria-expanded="false" aria-controls="drawer" id="menuBtn">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<!-- DRAWER -->
+<div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-label="Navigation" aria-modal="true">
+  <button class="drawer-close" id="drawerClose" aria-label="Close navigation">✕</button>
+
+  <div class="drawer-section">
+    <span class="drawer-label">Introduction</span>
+    <nav>
+      <a href="#prologue">Prologue</a>
+      <a href="#authors-note">Author's Note</a>
+      <a href="#biological-debt">Biological Debt</a>
+      <a href="#about-the-book">How to Use This Book</a>
+    </nav>
+  </div>
+
+  <div class="drawer-section">
+    <span class="drawer-label">Part I — The Adaptations</span>
+    <nav>
+      <a href="#ch01">01 · The Good Student</a>
+      <a href="#ch02">02 · The Praise Trap</a>
+      <a href="#ch03">03 · The Somatics of the Inbox</a>
+      <a href="#ch04">04 · The Architect of Calm</a>
+      <a href="#ch05">05 · The Over-Explainer</a>
+      <a href="#ch06">06 · The Shrinking Architect</a>
+      <a href="#ch07">07 · The Interrupted Expert</a>
+      <a href="#ch08">08 · The Load-Bearing Wall</a>
+    </nav>
+  </div>
+
+  <div class="drawer-section">
+    <span class="drawer-label">Part II — Automatic Override</span>
+    <nav>
+      <a href="#ch09">09 · The Air-Lock</a>
+    </nav>
+  </div>
+
+  <div class="drawer-section">
+    <span class="drawer-label">Part III — The Cost</span>
+    <nav>
+      <a href="#ch10">10 · The Flattening</a>
+    </nav>
+  </div>
+
+  <div class="drawer-section">
+    <span class="drawer-label">Part IV — Returning to Yourself</span>
+    <nav>
+      <a href="#following-clues">Following the Clues</a>
+      <a href="#ch11">11 · The Sovereign Choice</a>
+    </nav>
+  </div>
+
+  <div class="drawer-section">
+    <span class="drawer-label">Closing</span>
+    <nav>
+      <a href="#what-intact-feels-like">What Intact Feels Like</a>
+      <a href="#final-word">Staying Intact</a>
+      <a href="#intact-model">The INTACT Model</a>
+      <a href="#intact-framework">The INTACT Framework</a>
+      <a href="#patterns-overview">The 11 Patterns</a>
+      <a href="#about">About the Author</a>
+      <a href="#notes">Notes on Science</a>
+    </nav>
+  </div>
+</aside>
+
+<main>
+
+<!-- COVER -->
+<section class="cover" id="cover">
+  <h1 class="cover-title">INTACT</h1>
+  <p class="cover-sub">The Hidden Cost of Holding Everything Together</p>
+  <p class="cover-byline">Eileen Fuller</p>
+
+  <blockquote class="cover-quote">
+    <p>"The cost of being good at this is that no one sees what it costs."</p>
+  </blockquote>
+</section>
+
+<!-- COPYRIGHT PAGE -->
+<article class="section" id="copyright" style="min-height: 60vh; display: flex; flex-direction: column; justify-content: space-between;">
+  <div>
+    <p style="font-family:var(--sans); font-size:0.78rem; color:var(--ink); font-weight:600; margin-bottom:24px;">INTACT<br>The Hidden Cost of Holding Everything Together</p>
+    <p style="font-family:var(--sans); font-size:0.75rem; color:var(--ink-soft);">Copyright © 2026 Eileen Fuller<br>All rights reserved.</p>
+    <p style="font-family:var(--sans); font-size:0.75rem; color:var(--ink-soft); margin-top:16px;">No part of this publication may be reproduced, distributed, or transmitted in any form or by any means, including photocopying, recording, or other electronic or mechanical methods, without the prior written permission of the author, except in the case of brief quotations embodied in critical reviews and certain other noncommercial uses permitted by copyright law.</p>
+    <p style="font-family:var(--sans); font-size:0.75rem; color:var(--ink-soft); margin-top:16px;">For permissions requests, contact:<br><a href="mailto:eileen@eileenmfuller.com" style="color:var(--accent);">eileen@eileenmfuller.com</a></p>
+    <p style="font-family:var(--sans); font-size:0.75rem; color:var(--ink-soft); margin-top:16px;">First edition, 2026<br>Published in the United States</p>
+  </div>
+
+  <div style="border-top: 1px solid var(--rule); padding-top: 24px; margin-top: 48px;">
+    <p style="font-family:var(--sans); font-size:0.7rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:10px;">Disclaimer</p>
+    <p style="font-family:var(--sans); font-size:0.75rem; color:var(--ink-soft); line-height:1.7;">This book is intended for informational and educational purposes only. It is not a substitute for professional medical, psychological, or therapeutic advice, diagnosis, or treatment. The author is not a licensed clinician. If you are experiencing symptoms of physical or mental illness, please consult a qualified healthcare professional. The experiences and observations described in this book reflect the author's personal perspective and are not intended to represent clinical findings or medical guidance.</p>
+  </div>
+</article>
+
+<!-- DEDICATION -->
+<article class="section" id="dedication" style="min-height: 50vh; display: flex; align-items: center; justify-content: center; text-align: center;">
+  <div>
+    <p style="font-style: italic; color: var(--ink-mid); font-size: 1.05rem; line-height: 2.2;">For my son, my family, my friends,<br>and my colleagues — past and present.<br><br>You held space while I was learning<br>to hold myself.</p>
+  </div>
+</article>
+
+<!-- TABLE OF CONTENTS -->
+<article class="section" id="toc">
+  <h1>Contents</h1>
+  <div class="toc">
+
+    <div class="toc-group">
+      <span class="toc-group-label">Introduction</span>
+      <div class="toc-entry"><a href="#prologue">Prologue</a><span class="toc-dots"></span></div>
+      <div class="toc-entry"><a href="#authors-note">Author's Note</a><span class="toc-dots"></span></div>
+      <div class="toc-entry"><a href="#biological-debt">Biological Debt</a><span class="toc-dots"></span></div>
+      <div class="toc-entry"><a href="#about-the-book">How to Use This Book</a><span class="toc-dots"></span></div>
+    </div>
+
+    <div class="toc-group">
+      <span class="toc-group-label">Part I — The Adaptations</span>
+
+      <div class="toc-entry" style="padding-top:8px;">
+        <span style="font-family:var(--sans);font-size:0.62rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);">The Reliable One</span>
+      </div>
+      <div class="toc-entry">
+        <a href="#ch01">01 · The Good Student</a><span class="toc-dots"></span>
+        <span class="toc-sub">The High-Potential Associate</span>
+      </div>
+      <div class="toc-entry">
+        <a href="#ch02">02 · The Praise Trap</a><span class="toc-dots"></span>
+        <span class="toc-sub">The Indispensable One</span>
+      </div>
+      <div class="toc-entry">
+        <a href="#ch03">03 · The Somatics of the Inbox</a><span class="toc-dots"></span>
+        <span class="toc-sub">The Digital Nomad</span>
+      </div>
+
+      <div class="toc-entry" style="padding-top:8px;">
+        <span style="font-family:var(--sans);font-size:0.62rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);">The Peacemaker</span>
+      </div>
+      <div class="toc-entry">
+        <a href="#ch04">04 · The Architect of Calm</a><span class="toc-dots"></span>
+        <span class="toc-sub">The Bridge Manager</span>
+      </div>
+      <div class="toc-entry">
+        <a href="#ch05">05 · The Over-Explainer</a><span class="toc-dots"></span>
+        <span class="toc-sub">The Insurance Policy</span>
+      </div>
+
+      <div class="toc-entry" style="padding-top:8px;">
+        <span style="font-family:var(--sans);font-size:0.62rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);">The Chameleon</span>
+      </div>
+      <div class="toc-entry">
+        <a href="#ch06">06 · The Shrinking Architect</a><span class="toc-dots"></span>
+        <span class="toc-sub">The Hierarchy Trap</span>
+      </div>
+
+      <div class="toc-entry" style="padding-top:8px;">
+        <span style="font-family:var(--sans);font-size:0.62rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);">The Achiever</span>
+      </div>
+      <div class="toc-entry">
+        <a href="#ch07">07 · The Interrupted Expert</a><span class="toc-dots"></span>
+        <span class="toc-sub">The Authority Trap</span>
+      </div>
+
+      <div class="toc-entry" style="padding-top:8px;">
+        <span style="font-family:var(--sans);font-size:0.62rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);">The Provider</span>
+      </div>
+      <div class="toc-entry">
+        <a href="#ch08">08 · The Load-Bearing Wall</a><span class="toc-dots"></span>
+        <span class="toc-sub">The Breadwinner</span>
+      </div>
+    </div>
+
+    <div class="toc-group">
+      <span class="toc-group-label">Part II — Automatic Override</span>
+      <div class="toc-entry">
+        <a href="#ch09">09 · The Air-Lock</a><span class="toc-dots"></span>
+        <span class="toc-sub">The Transition</span>
+      </div>
+    </div>
+
+    <div class="toc-group">
+      <span class="toc-group-label">Part III — The Cost</span>
+      <div class="toc-entry">
+        <a href="#ch10">10 · The Flattening</a><span class="toc-dots"></span>
+        <span class="toc-sub">The Disappearing Interior</span>
+      </div>
+    </div>
+
+    <div class="toc-group">
+      <span class="toc-group-label">Part IV — Returning to Yourself</span>
+      <div class="toc-entry"><a href="#following-clues">Following the Clues</a><span class="toc-dots"></span></div>
+      <div class="toc-entry">
+        <a href="#ch11">11 · The Sovereign Choice</a><span class="toc-dots"></span>
+        <span class="toc-sub">The Exit</span>
+      </div>
+    </div>
+
+    <div class="toc-group">
+      <span class="toc-group-label">Closing</span>
+      <div class="toc-entry"><a href="#what-intact-feels-like">What Intact Feels Like</a><span class="toc-dots"></span></div>
+      <div class="toc-entry"><a href="#final-word">Staying Intact</a><span class="toc-dots"></span></div>
+      <div class="toc-entry"><a href="#intact-model">The INTACT Model</a><span class="toc-dots"></span></div>
+      <div class="toc-entry"><a href="#intact-framework">The INTACT Framework</a><span class="toc-dots"></span></div>
+      <div class="toc-entry"><a href="#patterns-overview">The 11 Patterns — Reference</a><span class="toc-dots"></span></div>
+      <div class="toc-entry"><a href="#about">About the Author</a><span class="toc-dots"></span></div>
+      <div class="toc-entry"><a href="#notes">Notes on Science &amp; Influence</a><span class="toc-dots"></span></div>
+    </div>
+
+  </div>
+</article>
+
+<!-- PROLOGUE -->
+<article class="section" id="prologue">
+  <h1>Prologue</h1>
+  <p>When I moved back to New Hampshire and started working for a Fortune 100 company, something clicked into place. I loved the work. I loved the team. I loved being the person who could solve the hard problem, steady the room, support the people around me. The promotions came, and with them harder assignments — and I said yes to all of them, because I genuinely wanted to.</p>
+  <p>Reliable. Capable. The person everyone counted on. I didn't set out to build an identity around those qualities. I just kept being rewarded for them — across nearly two decades, across different companies and roles and teams — and kept leaning in, and somewhere across all of those years the role and the person became difficult to tell apart.</p>
+  <p>I didn't notice when that happened. That's the part worth paying attention to.</p>
+  <p>Then, over the course of a couple of years, the structure I had built my life around came apart. A layoff. Medical leave for stress. The end of my marriage. Then breast cancer.</p>
+  <p>I kept waiting for one of them to be the wake-up call. None of them were.</p>
+  <p>The wake-up call was quieter. It was the slow realization that I had spent years holding everything together so well that I had stopped noticing the person doing the holding — and I was no longer sure who she was.</p>
+  <p>This book won't make the demands smaller. It will make the patterns visible — and visibility, it turns out, is the first place choice becomes possible.</p>
+  <p>This book is what I found when I went looking for her.</p>
+</article>
+
+<!-- AUTHOR'S NOTE -->
+<article class="section" id="authors-note">
+  <h1>Author's Note</h1>
+  <p>I told myself I was chasing success. Looking back, I was chasing security — for my family, for the people who depended on me. Every yes, every promotion, every harder role was, underneath, an attempt to keep the people I loved safe. That motivation is harder to question than ambition, because stopping can feel like putting someone at risk.</p>
+  <p>I became the primary provider for my family after our son was born. At work and at home, I put pressure on myself to be the reliable one — the one who had everything taken care of, who solved the problems, took on the stress, kept everyone moving. Over time I didn't simply behave that way. I became identified with it. There is a difference, and it took me a long time to feel it.</p>
+  <p>The signs had been there for years. The constant responsibility. The exhaustion I couldn't explain. The way work followed me home. The moments when my son wanted my attention and I wanted to give it, but felt like I had nothing left. The growing sense that I was doing my best to manage life while feeling increasingly disconnected from it.</p>
+  <p>When it all came apart — in pieces, over a couple of years, each one arriving before the last had settled — the events didn't create the questions. They simply made the questions impossible to keep postponing. The question wasn't whether I could keep going. I had always been able to keep going. The question was whether I still knew who I was underneath all the roles I had learned to perform.</p>
+  <p>What started to bring me back was not a better system or a better morning routine. It was curiosity. I started following the things that made me feel awake — writing, building with AI, exploring the questions I actually wanted to ask. Not a plan. A trail of clues. Slowly, a life began to form around the person, and not only the roles.</p>
+</article>
+
+<!-- BIOLOGICAL DEBT -->
+<article class="section" id="biological-debt">
+  <h1>Biological Debt</h1>
+  <blockquote class="scene" style="border-left-color: var(--ink-soft);">
+    <p class="italic">"Collapse rarely arrives all at once. It usually begins with adaptation."</p>
+  </blockquote>
+
+  <p>Looking back, I don't think the turning point was the diagnosis itself. I think breast cancer was simply the moment I could no longer ignore a debt that had been accumulating for years — chronic stress, constant responsibility, a nervous system that never truly rested, a body that kept adapting long after it needed relief. I am not saying stress caused it. I am saying it forced a reckoning I had been postponing for a very long time.</p>
+  <p>What cancer does, that almost nothing else does, is remove the option to keep going. The layoff, the stress leave, the end of my marriage — through all of it I had found ways to stay in motion, to stay useful, to stay in control of at least the pace. Cancer took that away. You are no longer the one deciding how hard to push or when to stop. The body makes that decision, and it is not negotiable. For someone who had spent two decades overriding every signal her body sent, that loss of control was the first thing that finally made her listen.</p>
+  <p>I came to think of what I experienced — and what I kept seeing in others — as Biological Debt: the gap between how functional you appear externally and how depleted you feel internally. It accumulates when the body repeatedly absorbs stress the mind learns to label as normal — quietly, beneath the level of conscious awareness, for months or years before it becomes undeniable.</p>
+  <p>At first, the system compensates well. You become faster, more responsive, more emotionally composed under pressure. People may describe you as resilient or dependable. What they are witnessing is adaptation, not sustainability. The dangerous part is that Biological Debt can coexist with high achievement for years. A person can perform well professionally while quietly operating in debt to their own body. Many high performers become skilled at ignoring internal signals until exhaustion starts feeling normal. But the body keeps records.</p>
+
+  <h3>What My Body Was Recording</h3>
+  <p>For years I carried a persistent dull ache in my lower right abdomen. It was there often enough that I had learned to work around it. Then one night the pain became severe enough that I went to the ER. They told me I had colitis — that this was a particularly bad flare-up — and sent me home. No explanation for why. No guidance on what to do next. The dull ache returned and stayed.</p>
+  <p>What no one said — and what I could not yet see — was that my body had been keeping a different kind of record. The ache was not a malfunction. It was the accumulated ledger of a nervous system that had been running in override for so long that its distress had become structural.</p>
+  <p>During the period when I wasn't working, something unexpected happened. The ache left. Not immediately, and not dramatically — but over weeks of not performing, not optimizing, not absorbing what the structure couldn't hold, it simply quieted and then was gone.</p>
+  <p>What came in its place surprised me more. I started walking. Slowly at first, and without purpose — just moving because my body wanted to move and I finally had permission to listen to that. I began noticing things I had completely lost the ability to see: the particular color of a late afternoon sky, the way birds track across open air, the small, unhurried beauty of flowers along a path I had driven past for years without seeing.</p>
+  <p>I had not known I was missing any of this. That was the thing. The override was so complete it had taken the sensory world with it.</p>
+  <p>Those things still return to me now — not as peace, but as signal. When I am anxious or stressed, the sunset stops registering. The birds go quiet in my awareness. The beauty that had been waiting there all along recedes. My body uses what I found in that period as an early warning system. When the world stops being beautiful, something in me is already bracing.</p>
+</article>
+
+<!-- HOW TO USE THIS BOOK -->
+<article class="section" id="about-the-book">
+  <h1>How to Use This Book</h1>
+  <p>If you are in the middle of something difficult right now, go directly to the pattern that most sounds like you. Each chapter is self-contained: you can read it in fifteen minutes and have something usable before the day ends. If you have time, read it through from the beginning — it ends somewhere different from where it starts.</p>
+  <p>Each chapter follows the same six-part structure:</p>
+
+  <div class="model-step">
+    <span class="model-step-num">1</span>
+    <div class="model-step-body">
+      <h4>The Moment</h4>
+      <p>A recognizable scene where the pressure arrives and the automatic response kicks in before the mind catches up.</p>
+    </div>
+  </div>
+  <div class="model-step">
+    <span class="model-step-num">2</span>
+    <div class="model-step-body">
+      <h4>The Pattern</h4>
+      <p>The root of the response — what it once protected, how it hardened, and why the body keeps reaching for it.</p>
+    </div>
+  </div>
+  <div class="model-step">
+    <span class="model-step-num">3</span>
+    <div class="model-step-body">
+      <h4>The Reset</h4>
+      <p>A brief physical intervention to interrupt the loop before it runs to completion.</p>
+    </div>
+  </div>
+  <div class="model-step">
+    <span class="model-step-num">4</span>
+    <div class="model-step-body">
+      <h4>The Words</h4>
+      <p>Clear, plain language for once you're grounded enough to speak from choice rather than reflex.</p>
+    </div>
+  </div>
+  <div class="model-step">
+    <span class="model-step-num">5</span>
+    <div class="model-step-body">
+      <h4>The Check-In</h4>
+      <p>Two questions to help you catch the pattern early — before it becomes automatic again.</p>
+    </div>
+  </div>
+  <div class="model-step">
+    <span class="model-step-num">6</span>
+    <div class="model-step-body">
+      <h4>The Takeaway</h4>
+      <p>A single distillation — one sentence to carry forward from the chapter into the day.</p>
+    </div>
+  </div>
+
+  <h3>A few things to know</h3>
+  <p>The chapter characters — Maya, Elena, James, Claire and others — are composites drawn from real patterns, not portraits of individuals. If you recognize yourself in one of them, that recognition is the point.</p>
+  <p>The Resets are physical, not conceptual. They are meant to be used in the moment, not remembered in the abstract. If one seems too simple, try it before deciding it won't work.</p>
+  <p>The Check-In questions are the ones worth returning to — more useful on an ordinary Tuesday than in a crisis.</p>
+  <p>Most people recognize themselves in more than one pattern. That is not a problem to solve. It is useful information about the range of your adaptations.</p>
+</article>
+
+<!-- PATTERNS OVERVIEW -->
+<!-- PART I -->
+<div class="part-header" id="part-one">
+  <span class="part-label">Part I</span>
+  <h1>The Adaptations</h1>
+  <p>The identities we built to survive, belong, succeed, or feel safe — and the patterns each one produces.</p>
+</div>
+
+<!-- CH01 -->
+<article class="section" id="ch01">
+  <div class="chapter-header">
+    <span class="chapter-num">The Reliable One · 01</span>
+    <h1 class="chapter-title">The Good Student</h1>
+    <p class="chapter-sub">The High-Potential Associate</p>
+  </div>
+
+  <h3>The Moment</h3>
+  <div class="scene">
+    <span class="scene-label">The Scene</span>
+    <p>It's 4:47 PM on a Thursday when Maya receives the message: "Quick favor before Monday." Her stomach tightens before she even finishes reading. The response leaves her fingers almost automatically: "Absolutely." She does not check her calendar first. She does not pause long enough to consider what she already has on her plate.</p>
+    <p>Maya is known as dependable. Leadership trusts her because she handles pressure well and never creates friction. Privately, she is exhausted in a way that sleep stopped fixing a long time ago. Part of her genuinely enjoys being the reliable anchor, but another part quietly resents how quickly everyone assumes she will shoulder whatever comes next. By the end of most workdays, her jaw aches from clenching and her body feels permanently braced for the next escalation.</p>
+  </div>
+  <div class="off-clock">
+    <span class="off-clock-label">Off the Clock</span>
+    <p>It doesn't stay at the office. It's the school sign-up sheet you add your name to while already underwater, the favor you agree to before you've felt how tired you are. The reflexive yes never really clocks out.</p>
+  </div>
+
+  <h3>The Pattern</h3>
+  <p>The Good Student learns early that immediate responsiveness and emotional compliance create safety and approval. Over time, usefulness hardens into identity. Fast replies, exhaustive over-preparation, complete composure, and chronic availability become the baseline. The body learns to prioritize external evaluation over its own signals of depletion — until override is no longer a choice but a default state.</p>
+
+  <h3>The Reset</h3>
+  <div class="reset-items">
+    <div class="reset-item">
+      <p class="reset-item-name">The Pause</p>
+      <p>Before typing or speaking a single word, take one full breath. Not every incoming urgency deserves instant access to your body.</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Grounding</p>
+      <p>Press both feet firmly into the floor. Notice the support underneath you before turning your attention toward the demand.</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Release</p>
+      <p>Unclench your teeth, lower your shoulders, and let your belly soften. Many high performers stay physically braced long after the immediate pressure has passed.</p>
+    </div>
+  </div>
+
+  <h3>The Words</h3>
+  <div class="words-block">
+    <div class="words-variant">
+      <span class="words-label">Primary</span>
+      <div class="words-text">"Let me look at what I have on my plate and get back to you tomorrow with a real answer on timing."</div>
+    </div>
+    <div class="words-variant">
+      <span class="words-label">If They Push Back</span>
+      <div class="words-text">"I want to help with this — but if I take it on, something else has to move. Can we figure out together what that is?"</div>
+    </div>
+  </div>
+
+  <h3>The Check-In</h3>
+  <div class="checkin">
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>Do I say yes to incoming tasks before I've checked what I'm already carrying?</p></div>
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>When I look at my current commitments, how many of them did I agree to because I genuinely wanted to — and how many because I couldn't find a way to say no?</p></div>
+  </div>
+
+  <div class="takeaway">
+    <p>Your body isn't an endless resource. The hidden cost of always saying yes is paid in quiet exhaustion, restless nights, and a body that never fully unbraces.</p>
+  </div>
+</article>
+
+<!-- CH02 -->
+<article class="section" id="ch02">
+  <div class="chapter-header">
+    <span class="chapter-num">The Reliable One · 02</span>
+    <h1 class="chapter-title">The Praise Trap</h1>
+    <p class="chapter-sub">The Indispensable One</p>
+  </div>
+
+  <h3>The Moment</h3>
+  <div class="scene">
+    <span class="scene-label">The Scene</span>
+    <p>"I don't know what we'd do without you." Diana hears some version of this praise weekly. Sometimes it arrives as genuine gratitude; sometimes as a casual joke after she has rescued another impossible situation. A small part of her lights up every time. Another part feels immediately, deeply tired.</p>
+    <p>By now, she knows exactly what the compliment is announcing: more uncompensated responsibility, more emotional labor, and an unstated assumption that she will quietly soak up whatever the structure cannot hold. Being needed stopped feeling like recognition a long time ago. She just hasn't figured out who she is without it.</p>
+  </div>
+  <div class="off-clock">
+    <span class="off-clock-label">Off the Clock</span>
+    <p>At home the same sentence wears a softer face: "This family would fall apart without you." The logistics, the reminders, the emotional weather — all quietly yours, because you're the one who never lets a ball drop.</p>
+  </div>
+
+  <h3>The Pattern</h3>
+  <p>Certain high performers become indispensable by taking on precisely what their environments avoid: structural urgency, extreme ambiguity, unresolved conflict, excess executive responsibility. At first the role feels rewarding. Over time, the body begins to associate praise with incoming load — and the wiring learns that "I don't know what we'd do without you" is not an endpoint, it is a beginning. The individual stops asking "Do I want to carry this?" and starts asking "What breaks if I don't?" That shift — from desire to duty to dread — is the Praise Trap in its fully formed state.</p>
+
+  <h3>The Reset</h3>
+  <div class="reset-items">
+    <div class="reset-item">
+      <p class="reset-item-name">The Separation</p>
+      <p>Receive the compliment with a brief thank you, then hold a pause before accepting anything attached to it.</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Internal Scan</p>
+      <p>Track the immediate response underneath the praise — is it pride, or is it a heavy cocktail of obligation, resentment, and bone-deep tiredness?</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Reminder</p>
+      <p>Being appreciated and being systematically overused are completely distinct experiences.</p>
+    </div>
+  </div>
+
+  <h3>The Words</h3>
+  <div class="words-block">
+    <div class="words-variant">
+      <span class="words-label">Primary</span>
+      <div class="words-text">"Thank you — genuinely. I want to keep doing this well, which means I need to be honest about what I can actually take on right now."</div>
+    </div>
+    <div class="words-variant">
+      <span class="words-label">When a New Ask Follows the Praise</span>
+      <div class="words-text">"I can take this on, but something has to come off my plate first. Help me figure out what that is."</div>
+    </div>
+  </div>
+
+  <h3>The Check-In</h3>
+  <div class="checkin">
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>Does praise or public recognition instantly translate into a feeling of weight — obligation expanding before the gratitude has even settled?</p></div>
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>How much of my sense of self is tied to being the person who holds things together — and am I confusing being needed by a struggling structure with being genuinely valued?</p></div>
+  </div>
+
+  <div class="takeaway">
+    <p>If praise feels heavy, it's not a compliment — it's a down payment on future demands. The question worth asking is whether your yes comes from genuine desire or from a need to keep being needed.</p>
+  </div>
+</article>
+
+<!-- CH03 -->
+<article class="section" id="ch03">
+  <div class="chapter-header">
+    <span class="chapter-num">The Reliable One · 03</span>
+    <h1 class="chapter-title">The Somatics of the Inbox</h1>
+    <p class="chapter-sub">The Digital Nomad</p>
+  </div>
+
+  <h3>The Moment</h3>
+  <div class="scene">
+    <span class="scene-label">The Scene</span>
+    <p>Sarah is sitting in the audience at her daughter's piano recital when her phone buzzes twice inside her purse. She does not reach for it. Her body reacts anyway. Her breathing halts. Her attention entirely leaves the stage long before her eyes do. By the time the recital ends, she realizes with a wave of guilt that she barely remembers hearing the music.</p>
+    <p>This is not an unusual evening. Over the past year, Sarah has noticed she no longer has an off switch — not on weekends, not on vacation, not at 2 AM. Her body has learned to treat every moment of availability as a state of low-grade alert. She is not addicted to her phone. She is conditioned by it. The distinction matters because one is a habit and the other is a wired response that willpower alone cannot override.</p>
+  </div>
+
+  <h3>The Pattern</h3>
+  <p>The phone ceases to be a neutral tool and becomes associated with ongoing evaluation, sudden interruption, and unmanaged responsibility — so that the full alarm can fire before a single word of the message is read. The cost is not just attention. It is the baseline state of the body: always slightly mobilized, always listening for the next signal, never fully at rest. Because this happens below conscious awareness, most people experience it as personality rather than as a learned response that developed in a specific environment and can, with consistent practice, be unlearned.</p>
+
+  <h3>The Reset</h3>
+  <div class="reset-items">
+    <div class="reset-item">
+      <p class="reset-item-name">The Sightline</p>
+      <p>Lift your eyes and look at the furthest object in the room. Let your peripheral vision widen. This pulls you out of the narrow tunnel of threat-focus.</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Separation</p>
+      <p>Physically remove the device from your body — into another room, a bag, a locker. Out of reach is out of range.</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Interruption</p>
+      <p>Deliberately delay your response to non-emergency messages. Re-establish that a notification does not buy immediate rights to your attention.</p>
+    </div>
+  </div>
+
+  <h3>The Words</h3>
+  <div class="words-block">
+    <div class="words-variant">
+      <span class="words-label">Primary</span>
+      <div class="words-text">"Got it — I'll take a proper look at this tomorrow morning when I'm at my desk."</div>
+    </div>
+    <div class="words-variant">
+      <span class="words-label">Out-of-Office Version</span>
+      <div class="words-text">"I'm away and offline until Monday. If something's genuinely on fire, [name] can help. Otherwise I'll be back to you then."</div>
+    </div>
+  </div>
+
+  <h3>The Check-In</h3>
+  <div class="checkin">
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>When did I last spend several hours without checking once — and did I feel free, or did I feel like I was falling behind? What does that tell me about who is actually in control of my attention?</p></div>
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>Is there a version of my personal life — a relationship, a moment, a room — that my phone has slowly colonized without my permission?</p></div>
+  </div>
+
+  <div class="takeaway">
+    <p>Constant availability is a learned state, not a personality trait. The body can be unconditioned from it — but only if you stop treating every notification as something that requires an immediate answer.</p>
+  </div>
+</article>
+
+<!-- FIELD NOTE: THE RELIABLE ONE -->
+<div class="field-note" id="field-note-reliable">
+  <span class="field-note-label">My Version</span>
+  <p>For years I thought being reliable was a virtue I had earned. I did not see that it had quietly become the whole of how I knew myself.</p>
+  <p>I was the one who handled things — who solved the problem, answered the message, caught what other people dropped. They relied on me because I made it easy to. I never said no, never let it show, never let a ball hit the floor.</p>
+  <p>What I could not see was the trade. Every time I carried one more thing, I was teaching everyone, including myself, that my own limits did not count. Being needed felt like being valued. It took me a long time to learn they are not the same thing — and longer still to ask who I would be if I ever stopped being the one who held it all.</p>
+</div>
+
+<!-- CH04 -->
+<article class="section" id="ch04">
+  <div class="chapter-header">
+    <span class="chapter-num">The Peacemaker · 04</span>
+    <h1 class="chapter-title">The Architect of Calm</h1>
+    <p class="chapter-sub">The Bridge Manager</p>
+  </div>
+
+  <h3>The Moment</h3>
+  <div class="scene">
+    <span class="scene-label">The Scene</span>
+    <p>At 9:02 AM, Elena leaves a chaotic leadership alignment meeting with three conflicting priorities and no designated decision-maker. By 9:30 AM, she has translated that executive confusion into a calm, structured project plan. She has softened the ambiguity for her staff, reassured two departments, and set expectations that nobody above her set for anyone. Everyone leaves her presence feeling lighter.</p>
+    <p>Elena leaves the conversation carrying the exact tension they handed off to her. She is the organizational shock absorber — a role that nobody assigned and nobody has noticed. By the end of most days, her body feels dense and bruised in a way that has nothing to do with how much she got done.</p>
+  </div>
+  <div class="off-clock">
+    <span class="off-clock-label">Off the Clock</span>
+    <p>The same instinct runs the dinner table. You read the room before anyone speaks, smooth the edge off a tense exchange, manage everyone's mood so the evening stays pleasant. By the time the dishes are done, you've steadied everyone but yourself.</p>
+  </div>
+
+  <h3>The Pattern</h3>
+  <p>Certain professionals assume full, uncredited responsibility for organizational emotional stability long before it appears in any job description — carrying corporate anxiety, dysfunctional leadership, and structural chaos so the rest of the team is protected from the full weight of it. The labor is invisible because it works: the calmer Elena appears, the more pressure flows her way, until the compartments start to leak — not in a breakdown, but in a gradual heaviness and a private exhaustion that rest alone cannot touch.</p>
+
+  <h3>The Reset</h3>
+  <div class="reset-items">
+    <div class="reset-item">
+      <p class="reset-item-name">The Boundary</p>
+      <p>Place both palms flat against your desk or upper thighs and press down firmly. This physical act reminds the body where you end and the organization begins.</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Exhale</p>
+      <p>Double the length of your out-breath before opening the door or joining the next call. Don't carry the residue of one room directly into another.</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Check</p>
+      <p>Pause before automatically becoming the emotional processor for your entire department. Not every tension in the room belongs to you.</p>
+    </div>
+  </div>
+
+  <h3>The Words</h3>
+  <div class="words-block">
+    <div class="words-variant">
+      <span class="words-label">Primary</span>
+      <div class="words-text">"Leadership hasn't landed on a direction yet — I want us to sit with that for a day before we start running at it."</div>
+    </div>
+    <div class="words-variant">
+      <span class="words-label">To Your Team</span>
+      <div class="words-text">"I'm going to be straight with you: things are a bit unclear at the top right now. That's not a reason to panic — it's just where we are. Give me a day to get more clarity."</div>
+    </div>
+  </div>
+
+  <h3>The Check-In</h3>
+  <div class="checkin">
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>Do I feel an unspoken obligation to buffer, smooth over, or take on organizational chaos so that other adults don't have to feel it as directly?</p></div>
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>Do I routinely leave workplace conversations carrying tension and anxiety that belonged to a broken structure — not to me?</p></div>
+  </div>
+
+  <div class="takeaway">
+    <p>You are not responsible for everyone else's emotional climate. The calm you manufacture for other people is paid for somewhere in your own body — and the bill comes due long after the meeting ends.</p>
+  </div>
+</article>
+
+<!-- FIELD NOTE: THE PEACEMAKER -->
+<div class="field-note" id="field-note-peacemaker">
+  <span class="field-note-label">My Version</span>
+  <p>I didn't understand how much I was carrying until around the time of my stress leave, when one of my team members said something I haven't forgotten. She said it with candid kindness — the kind that only comes from someone who genuinely cares about you. She told me I had a tendency to try to shield the team from all the stress and uncertainty coming from above. But, she said, they still felt it anyway. And it was too much for me to be trying to carry alone.</p>
+  <p>I was grateful. And I was stunned. I had believed, without ever examining it, that absorbing the chaos was protecting them. What she was telling me was that it wasn't working — not for them, and clearly not for me either.</p>
+  <p>That's the thing about this pattern. It feels like leadership. It feels like care. The weight of it is so familiar that you stop noticing you're the only one holding it. It takes someone on the other side of your effort to tell you: we can feel it. And you don't have to do this.</p>
+</div>
+
+<!-- CH05 -->
+<article class="section" id="ch05">
+  <div class="chapter-header">
+    <span class="chapter-num">The Peacemaker · 05</span>
+    <h1 class="chapter-title">The Over-Explainer</h1>
+    <p class="chapter-sub">The Insurance Policy</p>
+  </div>
+
+  <h3>The Moment</h3>
+  <div class="scene">
+    <span class="scene-label">The Scene</span>
+    <p>David is five minutes into his project update when a senior executive asks a simple clarifying question. Instead of answering directly, David begins a five-minute arc covering historical data, cross-departmental dependencies, and potential edge cases. He can see the executive's eyes glaze over. He wants to stop, but he can't. Something else is running the room.</p>
+    <p>To David, every detail is a shield. He speaks faster as he notices people losing interest, which only makes the panic worse. By the time he finishes, he feels wrung out and oddly exposed — having shared more information than anyone needed and less of what they actually asked for.</p>
+  </div>
+  <div class="off-clock">
+    <span class="off-clock-label">Off the Clock</span>
+    <p>It follows you home as the long, over-justified text after you've declined an invitation — three paragraphs explaining why you can't make it, when "I can't make it" was the whole truth. The body apologizing, again, for taking up space.</p>
+  </div>
+
+  <h3>The Pattern</h3>
+  <p>Over-explaining is the body trying to stay safe through preemptive transparency — flooding the room with information before anyone has a chance to find fault with it. There is an urgent need to manage in real time how one is being perceived. This crowds out professional presence: the speaker becomes more focused on their own internal alarm than on what the room actually needs.</p>
+
+  <h3>The Reset</h3>
+  <div class="reset-items">
+    <div class="reset-item">
+      <p class="reset-item-name">The Anchor</p>
+      <p>Pause for two seconds. Place your tongue on the roof of your mouth. This brief sensory interruption breaks the runaway train of speech.</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Exhale</p>
+      <p>Breathe out slowly through pursed lips. Over-explaining runs on shallow, rapid chest breathing. A long exhale tells the body the threat has passed.</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Period</p>
+      <p>Commit to finishing your next sentence and then stopping entirely. Trust that if more is needed, it will be asked for.</p>
+    </div>
+  </div>
+
+  <h3>The Words</h3>
+  <div class="words-block">
+    <div class="words-variant">
+      <span class="words-label">Primary</span>
+      <div class="words-text">"Short answer: [X]. There's more behind it if you want to go deeper."</div>
+    </div>
+    <div class="words-variant">
+      <span class="words-label">To Reset Mid-Ramble</span>
+      <div class="words-text">"Let me stop there. Does that answer what you were asking, or is there a specific part you want me to dig into?"</div>
+    </div>
+  </div>
+
+  <h3>The Check-In</h3>
+  <div class="checkin">
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>When asked a question, do I feel a rush to provide exhaustive context and "defend" my answer before any criticism has actually occurred?</p></div>
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>Do I frequently leave meetings feeling hollowed out because I spent the whole session managing how I was coming across?</p></div>
+  </div>
+
+  <div class="takeaway">
+    <p>The room rarely needs more information. It needs you to trust that what you already know is enough to say.</p>
+  </div>
+</article>
+
+<!-- CH06 -->
+<article class="section" id="ch06">
+  <div class="chapter-header">
+    <span class="chapter-num">The Chameleon · 06</span>
+    <h1 class="chapter-title">The Shrinking Architect</h1>
+    <p class="chapter-sub">The Hierarchy Trap</p>
+  </div>
+
+  <h3>The Moment</h3>
+  <div class="scene">
+    <span class="scene-label">The Scene</span>
+    <p>James is a brilliant technical architect, but when he enters a room with senior VPs, something shifts. He pulls his elbows in tight to his ribs, crosses his ankles under his chair, lowers his chin. He looks smaller because he is working to be less noticeable. When he speaks, his voice loses the resonance it has everywhere else.</p>
+    <p>He leaves these meetings feeling overlooked and frustrated, not quite connecting the feeling to his own posture. His best ideas stayed in his notebook again. He tells himself the timing wasn't right. He doesn't yet see that his body communicated something before he said a word.</p>
+  </div>
+  <div class="off-clock">
+    <span class="off-clock-label">Off the Clock</span>
+    <p>Off the clock it's the version of you that goes quiet at your in-laws', that laughs at the joke you don't find funny, that becomes slightly different in each room because blending in feels safer than being fully seen. The contraction isn't about rank. It's about belonging.</p>
+  </div>
+
+  <h3>The Pattern</h3>
+  <p>Physical contraction in the presence of authority is a learned response, not a character flaw. Early experiences in hierarchical environments — school, family, first jobs — taught many professionals that visible confidence in front of those with power is presumptuous or unsafe. The body stores that lesson and retrieves it automatically, decades later, in a conference room. What makes it particularly costly is the self-defeat built into it: James shrinks to avoid dismissal, and the shrinking signals exactly what he was trying to hide. The room reads it and responds accordingly.</p>
+
+  <h3>The Reset</h3>
+  <div class="reset-items">
+    <div class="reset-item">
+      <p class="reset-item-name">The Expansion</p>
+      <p>Place your elbows on the armrests or slightly away from your body. Widening your footprint tells your body it is safe to be here.</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Horizon</p>
+      <p>Lift your chin so your gaze is level. This opens your throat and allows your voice its full range.</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Contact</p>
+      <p>Feel the back of the chair against your spine. Use that contact to remind yourself that you are entitled to the space you currently occupy.</p>
+    </div>
+  </div>
+
+  <h3>The Words</h3>
+  <div class="words-block">
+    <div class="words-variant">
+      <span class="words-label">Primary</span>
+      <div class="words-text">"There's a dependency here that I think we need to talk about before we go further. Can I walk you through it?"</div>
+    </div>
+    <div class="words-variant">
+      <span class="words-label">When the Room Moves Too Fast</span>
+      <div class="words-text">"I want to flag something on the timeline — I'm seeing a risk that I don't think we've accounted for yet."</div>
+    </div>
+  </div>
+
+  <h3>The Check-In</h3>
+  <div class="checkin">
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>When I leave a meeting with senior leaders, do I feel relief — or do I feel like I survived it? What does that tell me about how safe I actually feel in those rooms?</p></div>
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>Are there ideas I have stopped offering because the effort of being heard no longer feels worth the cost of the attempt?</p></div>
+  </div>
+
+  <div class="takeaway">
+    <p>Contraction is a learned response, not a character flaw. Your body learned to make itself smaller in certain rooms. It can learn something else.</p>
+  </div>
+</article>
+
+<!-- FIELD NOTE: THE CHAMELEON -->
+<div class="field-note" id="field-note-chameleon">
+  <span class="field-note-label">My Version</span>
+  <p>I didn't contract in front of authority figures by shrinking physically. My version was verbal. In the presence of people with more power, I became careful — very careful about what I said, how I said it, what I left out. I edited myself in real time, watching the room, adjusting my words to what I thought the most important person in it wanted to hear.</p>
+  <p>It looked like diplomacy. It felt like disappearing.</p>
+  <p>The ideas I held back were not bad ideas. They were ideas I had already decided weren't worth the risk of saying. I had run the calculation before opening my mouth and concluded: not here, not now, not to this person. So many of those calculations, made so automatically, that I eventually stopped noticing I was making them at all.</p>
+  <p>What I understand now is that the contraction was a protection that had long outlived the threat it was designed for. The room I was sitting in was not the room where I first learned to make myself less visible. But the body doesn't always know the difference.</p>
+</div>
+
+<!-- CH07 -->
+<article class="section" id="ch07">
+  <div class="chapter-header">
+    <span class="chapter-num">The Achiever · 07</span>
+    <h1 class="chapter-title">The Interrupted Expert</h1>
+    <p class="chapter-sub">The Authority Trap</p>
+  </div>
+
+  <h3>The Moment</h3>
+  <div class="scene">
+    <span class="scene-label">The Scene</span>
+    <p>Priya is halfway through a critical strategic recommendation when a peer interrupts to make a tangential point. She feels a sharp, hot spike of irritation in her chest. Her first instinct is to talk over the interruption — increasing her volume, pushing her pace. Her jaw is tight. She is no longer presenting a recommendation. She is defending territory.</p>
+    <p>By the time she regains the floor, the aggression is visible. The room has shifted. She wins back the space but loses the room, and she leaves the meeting feeling agitated in a way that has nothing to do with the work itself — just the particular humiliation of watching herself react badly in real time.</p>
+  </div>
+  <div class="off-clock">
+    <span class="off-clock-label">Off the Clock</span>
+    <p>At home it's the flare when your competence is questioned in a domain you've staked yourself on — the directions, the recipe, the right way to load the dishwasher. The heat is disproportionate because, somewhere, your worth feels like it's on the table.</p>
+  </div>
+
+  <h3>The Pattern</h3>
+  <p>For some, professional expertise becomes a primary source of felt security. When that expertise is interrupted or questioned, the body enters a fight state — muscle tension, rapid breathing, narrowing focus. The reaction often undermines the very authority it's trying to protect. Others perceive the aggression before they perceive the expertise, and the cycle reinforces itself: the harder Priya fights for the floor, the less credible she becomes.</p>
+
+  <h3>The Reset</h3>
+  <div class="reset-items">
+    <div class="reset-item">
+      <p class="reset-item-name">The Silence</p>
+      <p>When interrupted, stop speaking immediately. Let the silence register. Use it to feel the irritation in your body without acting on it.</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Drop</p>
+      <p>Deliberately lower your shoulders and let your weight settle into the chair. Reclaim your physical space before reclaiming your voice.</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Pitch</p>
+      <p>When you resume, lower your vocal pitch and slow your cadence. Real authority doesn't need volume to hold the room.</p>
+    </div>
+  </div>
+
+  <h3>The Words</h3>
+  <div class="words-block">
+    <div class="words-variant">
+      <span class="words-label">Primary</span>
+      <div class="words-text">"Hold on — I want to hear you out, and then I need to come back to what I was saying. I don't want us to lose the thread."</div>
+    </div>
+    <div class="words-variant">
+      <span class="words-label">After the Interruption</span>
+      <div class="words-text">"Okay. Coming back to where I was—" then slow down and finish the thought. Calmly, not loudly.</div>
+    </div>
+  </div>
+
+  <h3>The Check-In</h3>
+  <div class="checkin">
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>Do I experience a sharp spike of heat or irritation when interrupted — the kind that arrives before I've had a chance to decide how to respond?</p></div>
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>Do I find myself talking faster or louder when my standing in the room feels threatened, rather than using silence to let my authority settle?</p></div>
+  </div>
+
+  <div class="takeaway">
+    <p>The body that fights hardest for the floor is usually the one that feels least entitled to it. Real authority doesn't need to win the room. It needs to stay present in it.</p>
+  </div>
+</article>
+
+<!-- FIELD NOTE: THE ACHIEVER -->
+<div class="field-note" id="field-note-achiever">
+  <span class="field-note-label">My Version</span>
+  <p>I am not someone who fights for the floor. My version of this pattern was quieter and, I think, harder to see. When my expertise was questioned or passed over, I didn't push back loudly. I went cold. I withdrew into productivity — worked harder, delivered more, made myself undeniable through output rather than presence.</p>
+  <p>It was effective, in the way that most of the patterns in this book are effective. The work got done. My reputation held. But the internal experience was a sustained, low-grade defensiveness that never fully discharged — a constant background awareness of whether I was being seen accurately, valued correctly, given the credit the work deserved.</p>
+  <p>What I eventually recognized was that I had made my sense of security contingent on something I couldn't fully control: how other people read my competence. The work was never going to be enough to settle that, because the anxiety underneath it wasn't really about the work. It was about whether I was allowed to take up space — whether the space was actually mine.</p>
+  <p>That is a question no achievement can answer.</p>
+</div>
+
+<!-- CH08 -->
+<article class="section" id="ch08">
+  <div class="chapter-header">
+    <span class="chapter-num">The Provider · 08</span>
+    <h1 class="chapter-title">The Load-Bearing Wall</h1>
+    <p class="chapter-sub">The Breadwinner</p>
+  </div>
+
+  <h3>The Moment</h3>
+  <div class="scene">
+    <span class="scene-label">The Scene</span>
+    <p>The offer is a good one — a calmer team, less travel, a manager Renee actually respects. It would cost about fifteen percent. The recruiter floats it lightly: "Just something to sit with." Renee says she will, but her body has already answered. Before the sentence is finished she has run the numbers — the mortgage, her son's therapy, the gap in her mother's coverage — and the door has quietly closed. She does not experience this as a decision. She experiences it as gravity.</p>
+    <p>Renee is the one everyone counts on, and she has been for so long she no longer remembers choosing it. From the outside she looks steady. Inside, a quiet calculation runs underneath every dinner, every vacation, every full night's sleep. She is load-bearing. And a wall does not get to be tired.</p>
+  </div>
+  <div class="off-clock">
+    <span class="off-clock-label">Off the Clock</span>
+    <p>Off the clock it sounds like "I've got it" — refusing the help that's offered, waving off the friend who wants to share the load, because if someone else carries part of it, you're no longer sure what you're for. Even rest gets logged as a risk to someone you love.</p>
+  </div>
+
+  <h3>The Pattern</h3>
+  <p>The Provider learns, often early, that other people's safety rests on them not faltering. Sometimes the lesson comes from scarcity; sometimes from a family that gradually organized itself around its most capable member. Over time, responsibility stops feeling like a role and hardens into identity — and identities resist examination. The body adapts by treating any threat to income or stability as a threat to survival, because for the people who depend on them, it is. This is why rest feels dangerous and risk feels impossible: the nervous system has fused personal limits with collective security. The Provider cannot easily ask "Is this still good for me?" because the question running underneath is always "What happens to them if I stop?"</p>
+
+  <h3>The Reset</h3>
+  <div class="reset-items">
+    <div class="reset-item">
+      <p class="reset-item-name">The Floor Check</p>
+      <p>Press your feet into the ground and name three things that are, in this exact moment, secure — the roof overhead, the meal already eaten, the people in the next room. The body braces against a future catastrophe; return it to the present, where the wall is, in fact, still standing.</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Unclench</p>
+      <p>Find where you store security. Most Providers hold it in the jaw, the hands, or the gut — or wherever tension tends to land for you. Release one of them on a long exhale. You can carry responsibility without bracing your whole body around it.</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Two Ledgers</p>
+      <p>Separate, quietly, the ledger of what you provide from the ledger of who you are. The first is allowed to have a hard month. The second was never for sale.</p>
+    </div>
+  </div>
+
+  <h3>The Words</h3>
+  <div class="words-block">
+    <div class="words-variant">
+      <span class="words-label">Primary</span>
+      <div class="words-text">"I'm going to keep providing for us — which is exactly why I need to make a change that lets me do it for years, not just get through this quarter."</div>
+    </div>
+    <div class="words-variant">
+      <span class="words-label">When the Fear Does the Math for You</span>
+      <div class="words-text">"Some of this is real and some of it is old. Let me find out which is which before I decide I have no choice."</div>
+    </div>
+  </div>
+
+  <h3>The Check-In</h3>
+  <div class="checkin">
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>When a chance to ease off appears, do I actually weigh it — or does my body close the door before I've looked at the real numbers?</p></div>
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>Have I started confusing being depended on with being safe — and when did I last let myself want something with no return for anyone but me?</p></div>
+  </div>
+
+  <div class="takeaway">
+    <p>Being depended on is not the same as being safe. A body that never rests in the name of everyone else's security is quietly spending the one resource no one can replace.</p>
+  </div>
+</article>
+
+<!-- FIELD NOTE: THE PROVIDER -->
+<div class="field-note" id="field-note-provider">
+  <span class="field-note-label">My Version</span>
+  <p>I wrote the Provider before I was willing to admit it was mine. For most of my career I believed I was chasing success. I wasn't. I was chasing security — for my family, for the people who depended on me.</p>
+  <p>It took me a long time to see that I had been treating my own limits as the one expense the budget could always cover.</p>
+</div>
+
+<!-- PART II -->
+<div class="part-header" id="part-two">
+  <span class="part-label">Part II</span>
+  <h1>Automatic Override</h1>
+  <p>The first eight patterns describe specific adaptations — the identities and the behaviors they produce. This section describes something different: what happens in the gap between work and home, when the adaptation doesn't stop just because the day did.</p>
+  <p>The adaptation fires before conscious choice. You don't decide. You react.</p>
+</div>
+
+<!-- CH09 -->
+<article class="section" id="ch09">
+  <div class="chapter-header">
+    <span class="chapter-num">09</span>
+    <h1 class="chapter-title">The Air-Lock</h1>
+    <p class="chapter-sub">The Transition</p>
+  </div>
+
+  <h3>The Moment</h3>
+  <div class="scene">
+    <span class="scene-label">The Scene</span>
+    <p>The laptop screen goes dark at 6:15 PM. Five minutes later, Mark is in the kitchen helping with dinner. His body is there. The rest of him is still in the final heated budget review of the afternoon. He is irritable, his movements sharp and hurried, reacting to minor domestic inconveniences as if they were corporate escalations. He hasn't transitioned. He has simply changed rooms.</p>
+    <p>His partner notices before he does. There is a version of Mark that shows up at home and a version that is still at his desk — and lately the desk version arrives first. He would say the day was hard. What he doesn't yet see is that the hard day never ended; he just brought it with him.</p>
+  </div>
+
+  <h3>The Pattern</h3>
+  <p>The body does not understand corporate schedules — only signals of threat and signals of safety. Ten hours of high-alert mobilization does not end when the laptop closes; it ends when the body receives clear evidence that the threat has passed. Without that signal, Mark remains mobilized long after leaving the building, carrying the energy of a day that was never actually closed. Over time, this damages relationships — because the people he loves are constantly interacting with a nervous system that thinks it is still at work.</p>
+
+  <h3>The Reset</h3>
+  <div class="reset-items">
+    <div class="reset-item">
+      <p class="reset-item-name">The Threshold</p>
+      <p>Choose a physical threshold — your front door, the edge of your home office, the car door. Before crossing it, pause for three full breaths.</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Sensory Shift</p>
+      <p>Change one physical element of your state. Wash your face with cold water, change your clothes, or listen to three minutes of music that has nothing to do with your professional identity.</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Declaration</p>
+      <p>State quietly to yourself: "The hunt is over. I am safe. I am home."</p>
+    </div>
+  </div>
+
+  <h3>The Words</h3>
+  <div class="words-block">
+    <div class="words-variant">
+      <span class="words-label">Primary</span>
+      <div class="words-text">"Today was a lot. Give me fifteen minutes to decompress and then I'm all here."</div>
+    </div>
+    <div class="words-variant">
+      <span class="words-label">When You Notice It Mid-Evening</span>
+      <div class="words-text">"I'm realizing I'm still in work mode — that's on me, not on anything happening here. Let me take a few minutes."</div>
+    </div>
+  </div>
+
+  <h3>The Check-In</h3>
+  <div class="checkin">
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>Do I routinely carry the irritability, pace, and urgency of my professional day into my personal relationships — and do the people I live with feel the difference?</p></div>
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>Do I have a consistent, physical ritual designed to tell my body that the workday is actually over?</p></div>
+  </div>
+
+  <div class="takeaway">
+    <p>The body doesn't know the workday ended just because you closed the laptop. Without a deliberate signal that the threat has passed, you don't come home — you just change rooms.</p>
+  </div>
+</article>
+
+<!-- FIELD NOTE: AIR-LOCK -->
+<div class="field-note" id="field-note-airlock">
+  <span class="field-note-label">My Version</span>
+  <p>I know the Air-Lock from the inside. For more than ten years I worked from home, which meant there was no commute to decompress in, no physical threshold to cross, no moment where the building I worked in became different from the building I lived in. The laptop closed and the workday was theoretically over. But my nervous system hadn't received the message. It was still running, still alert, still in the posture of the last difficult conversation or the unresolved thread I'd left open.</p>
+  <p>The people I lived with felt the difference even when I couldn't see it. I was present in the room and still somewhere else entirely — the day still running underneath whatever was happening at the dinner table. I told myself I would be present tomorrow, after the next deadline, once things calmed down. They never calmed down.</p>
+  <p>The most expensive thing chronic override ever cost me was not my health or my career. It was presence — the ordinary evenings I was in the room for and missed anyway.</p>
+</div>
+
+<!-- PART III -->
+<div class="part-header" id="part-three">
+  <span class="part-label">Part III</span>
+  <h1>The Cost</h1>
+  <p>When the adaptation runs long enough, and the override becomes thorough enough, the cost stops being situational. It becomes structural — not something that happens after a hard day, but the new baseline.</p>
+  <p>What accumulates when override quietly becomes a way of life.</p>
+</div>
+
+<!-- CH10 -->
+<article class="section" id="ch10">
+  <div class="chapter-header">
+    <span class="chapter-num">10</span>
+    <h1 class="chapter-title">The Flattening</h1>
+    <p class="chapter-sub">The Disappearing Interior</p>
+  </div>
+
+  <h3>The Moment</h3>
+  <div class="scene">
+    <span class="scene-label">The Scene</span>
+    <p>Claire built a stellar executive reputation around being entirely unshakeable. Hostile board meetings, large-scale layoffs, complex global acquisitions — she navigated all of it without a single visible crack. Nothing at work surprises her emotionally anymore.</p>
+    <p>Driving home after successfully closing a massive corporate acquisition, Claire realizes with a jolt that she feels exactly the same as she did while answering routine emails three days earlier. Absolute flatness. Nothing lands anymore — not the major wins, not the crushing pressures, not even the relief afterward. The numbness arrived so gradually she barely noticed it becoming her permanent internal weather.</p>
+  </div>
+  <div class="off-clock">
+    <span class="off-clock-label">Off the Clock</span>
+    <p>It bleeds into the rest of life as a strange flatness — the vacation that should have moved you and didn't, the milestone you watched yourself fail to feel. The numbness doesn't know the difference between a boardroom and a birthday.</p>
+  </div>
+
+  <h3>The Pattern</h3>
+  <p>Some executives adapt to extreme, unremitting pressure by progressively losing access to their own interior. The adaptation looks highly effective from the outside: no visible stress, fewer emotional reactions, massive output. What nobody sees is that the same mechanism muting extreme pressure is also muting relief, joy, curiosity, and human connection. Claire closes a deal that would have thrilled her ten years ago and feels nothing. The flatness is not depression; it is the cost of a body that learned, very efficiently, to stop registering signal.</p>
+
+  <h3>The Reset</h3>
+  <div class="reset-items">
+    <div class="reset-item">
+      <p class="reset-item-name">The Texture</p>
+      <p>Reach out and touch a physical object near you with deliberate sensory focus. Notice the grain of the wood, the coarse weave of your sleeve, the leather of the steering wheel.</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Temperature</p>
+      <p>Register the exact temperature of the air against your face or hands. Bring your attention back into your body before your next decision.</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Interrogation</p>
+      <p>Ask yourself quietly: "What am I actually feeling right now?" Do not accept an analytical answer. Wait for something physical to surface.</p>
+    </div>
+  </div>
+
+  <h3>The Words</h3>
+  <div class="words-block">
+    <div class="words-variant">
+      <span class="words-label">Primary</span>
+      <div class="words-text">"I've looked at this. I need a couple of days before I make a call — I want to think it through properly."</div>
+    </div>
+    <div class="words-variant">
+      <span class="words-label">When the Pressure is Immediate</span>
+      <div class="words-text">"We're not finishing this tonight. I'm not going to sign off on something this significant without more breathing room."</div>
+    </div>
+  </div>
+
+  <h3>The Check-In</h3>
+  <div class="checkin">
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>When a crisis concludes or a major win occurs, do I feel genuine relief and satisfaction — or do I simply move to the next item with a sense of internal blankness?</p></div>
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>How often do I deliberately check in with what I'm actually feeling — not thinking, not planning, but feeling — to make sure I'm still present inside my own life?</p></div>
+  </div>
+
+  <div class="takeaway">
+    <p>The numbness that lets you function under pressure is the same mechanism that mutes everything else. You cannot selectively shut off feeling.</p>
+  </div>
+</article>
+
+<!-- FIELD NOTE: THE FLATTENING -->
+<div class="field-note" id="field-note-flattening">
+  <span class="field-note-label">My Version</span>
+  <p>I didn't notice the flatness arriving. That is the most honest thing I can say about it. There was no moment when I felt myself stop feeling. There was only the slow accumulation of moments where the thing that should have landed — didn't.</p>
+  <p>A good outcome at work. A compliment I'd worked toward for months. An evening that should have felt like rest. I would register these things intellectually, note that they were the markers of a good life, and feel approximately nothing. Not depression — I was functional. Moving through the world. Doing the next necessary thing. Not much else. Just absent from my own experience in a way I couldn't quite locate or name.</p>
+  <p>The clearest signal came from the small things. I had stopped noticing what food tasted like. I drove routes I had driven a hundred times and couldn't have described a single thing I had passed. My son would say something funny and I would laugh, and somewhere underneath the laugh I would register that I hadn't actually felt it.</p>
+  <p>Finding my way back wasn't a dramatic return to feeling. It was more like volume being slowly turned back up on something that had been muted for so long I had stopped noticing the silence. First the small things — a piece of music, the quality of light on a particular afternoon. Then, gradually, the things that had mattered most.</p>
+</div>
+
+<!-- PART IV -->
+<div class="part-header" id="part-four">
+  <span class="part-label">Part IV</span>
+  <h1>Returning to Yourself</h1>
+  <p>Not removing the adaptation — becoming able to use it without being used by it.</p>
+</div>
+
+<!-- FOLLOWING THE CLUES -->
+<article class="section" id="following-clues">
+  <h1>Following the Clues</h1>
+
+  <p>Awareness is where most books stop. You notice the pattern, you name it, and you are supposed to feel better. But noticing a cage is not the same as leaving it. What comes after awareness is not more discipline. It is curiosity.</p>
+  <p>Curiosity is quieter than insight, and far more powerful. Insight tells you what is wrong. Curiosity asks what else might be possible. It does not require a plan, a five-year vision, or a clear sense of purpose. It only asks you to notice what creates a flicker of energy — and to follow it one small step further than you usually would.</p>
+  <p>This is how people actually find their way back. Not in a single decision, but in a trail of clues. A sentence you can't stop thinking about. A project you do for no reason except that it absorbs you. A conversation that leaves you more awake than it found you. A subject that quietly lights something up. These are not distractions from the real work. For a depleted system, they are the real work.</p>
+  <p>The practice is small. When something creates aliveness — curiosity, energy, the sense of time disappearing — you treat it as data, not indulgence. You experiment. You do a little more of it. You notice what it asks of you and what it gives back. Over time, the experiments accumulate into a life that reflects more than the adaptation.</p>
+  <p>This is the part the adaptations cannot do for you. The Reliable One can be productive. The Achiever can be impressive. The Provider can keep everyone safe. None of them can tell you what makes you feel alive — aliveness was never their job. That signal comes from underneath the role, from the person the role was built around.</p>
+  <p>Reconnection is not a destination you arrive at. It is the gradual, deliberate act of following those clues until the life around you begins to fit the person inside it.</p>
+
+  <h3>What the Clues Do Not Always Promise</h3>
+  <p>I want to be honest about something the framework does not automatically resolve: sometimes you can see the clues clearly and still walk back into the environment that turns them off.</p>
+  <p>After a period of not working — the same stretch in which the ache in my abdomen finally quieted, in which I rediscovered what it felt like to notice a sunset — I landed a well-paying job. The kind of role that had always been the point: meaningful work, real compensation, the ability to provide the financial security I had organized my entire adult life around protecting.</p>
+  <p>My family gathered to celebrate. They were proud of me — genuinely, warmly, in the way that only people who have watched you struggle are capable of being proud. The dinner was full of that particular joy.</p>
+  <p>I felt none of it.</p>
+  <p>What I felt was relief. Not the warm kind — the structural kind. The kind that arrives when a threat has been neutralized rather than when something good has happened. And underneath the relief, almost immediately, a quiet dread: the recognition that I was about to walk back into the exact environment that activates every pattern this book describes, and that I already knew, in my body, what that would cost.</p>
+  <p>My family saw a beginning. I felt a countdown.</p>
+  <p>This is not a failure of the work. It is, in fact, evidence that the work had happened at all. A year earlier I would not have felt any of that — not the dread, not the distinction between relief and joy, not the awareness of what I was about to re-enter. The patterns would have simply resumed, invisible and automatic, and I would have called it success.</p>
+  <p>The clues do not always lead you out of a situation. Sometimes they lead you into one with your eyes open — which is a different kind of knowledge, and a harder one to hold. What I carried into that job, alongside the relief, was the ability to notice when the adaptations were running. To feel when the ache was beginning to return. To remember that the sunset had once come back, and that it could again.</p>
+  <p>That is what following the clues actually gives you. Not escape. Not certainty. The capacity to know what is happening to you while it is happening — and to hold, somewhere underneath the performance, the memory of what it felt like to be intact.</p>
+</article>
+
+<!-- CH11 -->
+<article class="section" id="ch11">
+  <div class="chapter-header">
+    <span class="chapter-num">11</span>
+    <h1 class="chapter-title">The Sovereign Choice</h1>
+    <p class="chapter-sub">The Exit</p>
+  </div>
+
+  <h3>The Moment</h3>
+  <div class="scene">
+    <span class="scene-label">The Scene</span>
+    <p>The decision doesn't come during a crisis. It comes during a moment of profound, quiet regulation. Rachel is sitting on her porch on a Sunday morning, breathing slowly, feeling the sun on her skin. For the first time in years, the background noise of corporate anxiety has gone silent. In that silence, she sees the exit sign with absolute clarity.</p>
+    <p>She realizes that staying in her current role requires a level of self-abandonment she is no longer willing to pay. The choice to leave isn't an act of defeat. It is the first genuinely free decision she has made in a long time.</p>
+  </div>
+
+  <h3>The Pattern</h3>
+  <p>Nobody arrives at the sovereign choice quickly. The path to Rachel's porch runs through years of small concessions — a limit quietly dropped, a need quietly shelved, an instinct quietly overruled in favor of being useful, being indispensable. The earlier chapters describe the individual transactions. This one describes the accumulated cost. The person who needs this chapter is usually not someone in crisis — they are someone who has been competent for so long they have forgotten what it felt like to want something purely for themselves. Sovereignty is not the same as quitting. It is the return of genuine choice. And choice requires a body regulated enough to feel options.</p>
+
+  <h3>The Reset</h3>
+  <div class="reset-items">
+    <div class="reset-item">
+      <p class="reset-item-name">The Sovereignty Scan</p>
+      <p>Notice where in your body you feel the most yourself — the most grounded, clear, and uncompromised. Anchor your decision-making there.</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Long View</p>
+      <p>Look five years into the future. If you continue the current pattern of override, what is the cost to that version of yourself?</p>
+    </div>
+    <div class="reset-item">
+      <p class="reset-item-name">The Commitment</p>
+      <p>Make one small, unshakeable commitment to your own well-being today — entirely independent of your professional performance.</p>
+    </div>
+  </div>
+
+  <h3>The Words</h3>
+  <div class="words-block">
+    <div class="words-variant">
+      <span class="words-label">Primary</span>
+      <div class="words-text">"I've been doing a lot of thinking, and I've decided it's time for me to move on. I wanted to tell you directly."</div>
+    </div>
+    <div class="words-variant">
+      <span class="words-label">Privately, to Yourself First</span>
+      <div class="words-text">"I can keep functioning like this. I'm not sure I can keep living like this."</div>
+    </div>
+  </div>
+
+  <h3>The Check-In</h3>
+  <div class="checkin">
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>In my quietest, most regulated moments, what is my body telling me about the long-term sustainability of this path?</p></div>
+    <div class="checkin-q"><span class="checkin-dash">—</span><p>Am I willing to choose my own sovereignty over the external rewards and validations of a structure that requires my self-abandonment?</p></div>
+  </div>
+
+  <div class="takeaway">
+    <p>The sovereign choice doesn't arrive during a crisis. It arrives during a quiet moment — when the body is finally regulated enough to feel what it actually wants, and what it is no longer willing to pay.</p>
+  </div>
+</article>
+
+<!-- WHAT INTACT FEELS LIKE -->
+<article class="section" id="what-intact-feels-like">
+  <h1>What Intact Feels Like</h1>
+  <p>It is worth being specific about where all of this leads, because depletion is easy to picture and aliveness is not.</p>
+  <p>Intact does not mean calm all the time. It does not mean you have healed, optimized, or arrived. It means the distance between what you feel and what you let yourself know has finally closed.</p>
+  <p>It feels like catching the override before it runs — noticing the reflexive yes, the bracing, the shrinking, while there is still room to choose. It feels like wanting things again: a Saturday with no return on investment, a project no one asked for, a conversation you have simply because you mean it.</p>
+  <p>It feels like energy that is yours, not borrowed against tomorrow. Like being in the room you are actually in. Like knowing your own face better than your calendar.</p>
+  <p>Most of all, it feels like agency — the quiet, returning sense that your life is something you are living, not something you are managing. You will still adapt. You will still be reliable, capable, the one others lean on. But you will be able to put the role down. And the person underneath it will still be there, waiting, intact.</p>
+</article>
+
+<!-- FINAL WORD -->
+<article class="section" id="final-word">
+  <h1>Staying Intact</h1>
+  <p>Staying intact is not a single decision. It is a daily practice — one that lives in the body, not the mind.</p>
+  <p>The body is very good at normalizing. Tension stops feeling like tension. Urgency stops feeling urgent. The override becomes background — and background is invisible. The patterns in this book are not personal failings. They are intelligent responses to unintelligent structures, learned in environments that rewarded exactly this kind of adaptation.</p>
+  <p>Staying intact does not always mean staying. Sometimes awareness strengthens limits. Sometimes it changes communication. Sometimes it reveals that an environment requires more than the body can sustainably continue giving. All of these outcomes are legitimate. All of them begin with the same first move: noticing.</p>
+  <p>The world will always ask for more of you than you have to give. Your job is to remember that you are the only one who can decide what is enough.</p>
+  <div class="closing-quote">
+    <p>Stay aware. Stay connected to yourself. Stay intact.</p>
+  </div>
+</article>
+
+<!-- INTACT MODEL -->
+<article class="section" id="intact-model">
+  <h1>The INTACT Model</h1>
+  <h2>How it forms. How it loosens.</h2>
+  <p>This is a map of the full arc — from the debt that accumulates invisibly, through the adaptations that produce it, to the point where conscious choice becomes possible again. The Framework that follows is the daily practice — what you actually do with each stage.</p>
+
+  <!-- INTACT Model Arc Diagram -->
+  <div style="margin: 40px 0; overflow-x: auto; -webkit-overflow-scrolling: touch;">
+    <svg viewBox="0 0 600 440" xmlns="http://www.w3.org/2000/svg"
+         style="width:100%; max-width:600px; display:block; margin:0 auto; font-family: system-ui, -apple-system, sans-serif;">
+
+      <!-- Background -->
+      <rect width="600" height="440" fill="none"/>
+
+      <!-- Descent path (stages 1-3) -->
+      <line x1="90" y1="58" x2="90" y2="218" stroke="#dedad2" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <!-- Pivot connector -->
+      <line x1="90" y1="258" x2="90" y2="278" stroke="#7a6a3e" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <!-- Ascent path (stages 5-6) -->
+      <line x1="90" y1="318" x2="90" y2="378" stroke="#4a5e44" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+      <!-- ── STAGE 1: Biological Debt ── -->
+      <g transform="translate(0, 20)">
+        <rect x="20" y="10" width="560" height="52" rx="4" fill="#f2efe8" stroke="#dedad2" stroke-width="1"/>
+        <text x="55" y="30" font-size="8.5" font-weight="700" letter-spacing="1.5" fill="#8a8678" text-anchor="start">THE ACCUMULATION</text>
+        <text x="55" y="48" font-size="14" font-weight="400" fill="#1a1a18">Biological Debt</text>
+        <text x="300" y="39" font-size="11" fill="#6b6b62" text-anchor="middle">The gap between how you appear and how you feel</text>
+        <circle cx="35" cy="36" r="6" fill="#b8a878"/>
+        <text x="35" y="40" font-size="9" font-weight="700" fill="#faf8f4" text-anchor="middle">1</text>
+      </g>
+
+      <!-- ── STAGE 2: The Adaptations ── -->
+      <g transform="translate(0, 90)">
+        <rect x="20" y="10" width="560" height="52" rx="4" fill="#f2efe8" stroke="#dedad2" stroke-width="1"/>
+        <text x="55" y="30" font-size="8.5" font-weight="700" letter-spacing="1.5" fill="#8a8678">THE SOURCE</text>
+        <text x="55" y="48" font-size="14" font-weight="400" fill="#1a1a18">The Adaptations</text>
+        <text x="300" y="39" font-size="11" fill="#6b6b62" text-anchor="middle">Identities built to survive, belong, succeed, feel safe</text>
+        <circle cx="35" cy="36" r="6" fill="#b8a878"/>
+        <text x="35" y="40" font-size="9" font-weight="700" fill="#faf8f4" text-anchor="middle">2</text>
+      </g>
+
+      <!-- ── STAGE 3: Automatic Override ── -->
+      <g transform="translate(0, 160)">
+        <rect x="20" y="10" width="560" height="52" rx="4" fill="#f2efe8" stroke="#dedad2" stroke-width="1"/>
+        <text x="55" y="30" font-size="8.5" font-weight="700" letter-spacing="1.5" fill="#8a8678">THE MECHANISM</text>
+        <text x="55" y="48" font-size="14" font-weight="400" fill="#1a1a18">Automatic Override</text>
+        <text x="300" y="39" font-size="11" fill="#6b6b62" text-anchor="middle">The adaptation fires before conscious choice</text>
+        <circle cx="35" cy="36" r="6" fill="#b8a878"/>
+        <text x="35" y="40" font-size="9" font-weight="700" fill="#faf8f4" text-anchor="middle">3</text>
+      </g>
+
+      <!-- ── PIVOT: The Pause ── -->
+      <g transform="translate(0, 230)">
+        <rect x="20" y="10" width="560" height="52" rx="4" fill="#1a1a18" stroke="#1a1a18" stroke-width="1"/>
+        <text x="55" y="30" font-size="8.5" font-weight="700" letter-spacing="1.5" fill="#b8a878">THE OPENING</text>
+        <text x="55" y="48" font-size="14" font-weight="400" fill="#faf8f4">The Pause</text>
+        <text x="300" y="39" font-size="11" fill="rgba(255,255,255,0.6)" text-anchor="middle">One breath. Both feet. The moment you notice.</text>
+        <circle cx="35" cy="36" r="6" fill="#7a6a3e"/>
+        <text x="35" y="40" font-size="9" font-weight="700" fill="#faf8f4" text-anchor="middle">4</text>
+      </g>
+
+      <!-- ── STAGE 5: Curiosity ── -->
+      <g transform="translate(0, 300)">
+        <rect x="20" y="10" width="560" height="52" rx="4" fill="#eef2ec" stroke="#88a882" stroke-width="1"/>
+        <text x="55" y="30" font-size="8.5" font-weight="700" letter-spacing="1.5" fill="#4a5e44">THE DIRECTION</text>
+        <text x="55" y="48" font-size="14" font-weight="400" fill="#1a1a18">Curiosity</text>
+        <text x="300" y="39" font-size="11" fill="#4a5e44" text-anchor="middle">What else might be possible here?</text>
+        <circle cx="35" cy="36" r="6" fill="#4a5e44"/>
+        <text x="35" y="40" font-size="9" font-weight="700" fill="#faf8f4" text-anchor="middle">5</text>
+      </g>
+
+      <!-- ── STAGE 6: Becoming INTACT ── -->
+      <g transform="translate(0, 370)">
+        <rect x="20" y="10" width="560" height="52" rx="4" fill="#eef2ec" stroke="#4a5e44" stroke-width="1.5"/>
+        <text x="55" y="30" font-size="8.5" font-weight="700" letter-spacing="1.5" fill="#4a5e44">THE DESTINATION</text>
+        <text x="55" y="48" font-size="14" font-weight="400" fill="#1a1a18">Becoming INTACT</text>
+        <text x="300" y="39" font-size="11" fill="#4a5e44" text-anchor="middle">Using the adaptation — without being used by it</text>
+        <circle cx="35" cy="36" r="6" fill="#4a5e44"/>
+        <text x="35" y="40" font-size="9" font-weight="700" fill="#faf8f4" text-anchor="middle">6</text>
+      </g>
+
+    </svg>
+  </div>
+
+</article>
+
+<!-- INTACT FRAMEWORK -->
+<article class="section" id="intact-framework">
+  <h1>The INTACT Framework</h1>
+  <h2>The daily practice</h2>
+  <p>The Model describes the arc. The Framework is what you do on an ordinary day — the sequence of moves that, practiced consistently, keeps the adaptation from running the whole show.</p>
+  <p>These are not stages you complete. They are practices you return to, in different combinations, as the situation requires. Most days you will begin somewhere in the middle.</p>
+
+  <div class="model-step">
+    <span class="model-step-num">1</span>
+    <div class="model-step-body">
+      <h4>Recognize</h4>
+      <p>Name which adaptation is active. <em>This is the Reliable One. This is the Provider.</em> Naming it creates a small but real separation between you and the pattern — enough to work with.</p>
+    </div>
+  </div>
+  <div class="model-step">
+    <span class="model-step-num">2</span>
+    <div class="model-step-body">
+      <h4>Notice</h4>
+      <p>Find where you feel it in your body before you analyze it in your mind. Jaw. Shoulders. Gut. The physical signal arrives before the thought does, which means it also contains more information about what is actually happening.</p>
+    </div>
+  </div>
+  <div class="model-step">
+    <span class="model-step-num">3</span>
+    <div class="model-step-body">
+      <h4>Interrupt</h4>
+      <p>Use the Reset from the relevant chapter. One breath. Both feet. One physical action before you respond. The interruption doesn't need to be long. It needs to be real.</p>
+    </div>
+  </div>
+  <div class="model-step">
+    <span class="model-step-num">4</span>
+    <div class="model-step-body">
+      <h4>Choose</h4>
+      <p>From a regulated body, make the decision — including the decision to use the adaptation deliberately, because sometimes it is exactly the right tool. The difference is that you chose it. It did not choose for you.</p>
+    </div>
+  </div>
+  <div class="model-step">
+    <span class="model-step-num">5</span>
+    <div class="model-step-body">
+      <h4>Follow</h4>
+      <p>When something creates energy, curiosity, or aliveness — however small — treat it as data. Follow it one step further than you usually would. This is how the life that fits the person gets built, incrementally, alongside everything else.</p>
+    </div>
+  </div>
+  <div class="model-step">
+    <span class="model-step-num">6</span>
+    <div class="model-step-body">
+      <h4>Return</h4>
+      <p>Staying intact is not a state you achieve and maintain. It is a practice you return to — after the bad week, after the pattern ran again, after the environment pulled you back in. The returning is the practice. There is no version of this where you stop needing to return.</p>
+    </div>
+  </div>
+</article>
+
+<!-- PATTERNS REFERENCE -->
+<article class="section-wide" id="patterns-overview">
+  <h1>The 11 Patterns</h1>
+  <p style="max-width:640px; margin-bottom: 28px;">A reference map of all eleven patterns, grouped by the adaptation that produces them. Use this to locate a specific pattern, revisit a chapter, or see the full arc of the book at a glance.</p>
+
+  <table class="pattern-table">
+    <thead>
+      <tr>
+        <th>Pattern</th>
+        <th>Core Move</th>
+        <th>The Cost</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="group-row"><td colspan="3">The Reliable One</td></tr>
+      <tr><td>01 — The Good Student</td><td>Reflexive "Yes"</td><td>Hidden Exhaustion</td></tr>
+      <tr><td>02 — The Praise Trap</td><td>Worth = Output</td><td>Conditional Worth</td></tr>
+      <tr><td>03 — The Somatics of the Inbox</td><td>Conditioned Anticipation</td><td>Attention Fragmentation</td></tr>
+      <tr class="group-row"><td colspan="3">The Peacemaker</td></tr>
+      <tr><td>04 — The Architect of Calm</td><td>Emotional Stabilizing</td><td>Impaired Recovery</td></tr>
+      <tr><td>05 — The Over-Explainer</td><td>Justifying Expertise</td><td>Managing Perception</td></tr>
+      <tr class="group-row"><td colspan="3">The Chameleon</td></tr>
+      <tr><td>06 — The Shrinking Architect</td><td>Hierarchical Contraction</td><td>Lost Insights</td></tr>
+      <tr class="group-row"><td colspan="3">The Achiever</td></tr>
+      <tr><td>07 — The Interrupted Expert</td><td>Fighting for Space</td><td>Defensive Presence</td></tr>
+      <tr class="group-row"><td colspan="3">The Provider</td></tr>
+      <tr><td>08 — The Load-Bearing Wall</td><td>Carrying Others' Security</td><td>No Permission to Rest</td></tr>
+      <tr class="group-row"><td colspan="3">When the Adaptation Takes Over</td></tr>
+      <tr><td>09 — The Air-Lock</td><td>Failed Transition</td><td>Damaged Relationships</td></tr>
+      <tr><td>10 — The Flattening</td><td>Emotional Numbness</td><td>Emotional Flatness</td></tr>
+      <tr><td>11 — The Sovereign Choice</td><td>Accumulated Cost of Override</td><td>Loss of Self</td></tr>
+    </tbody>
+  </table>
+</article>
+
+<!-- ABOUT -->
+<article class="section" id="about">
+  <h1>About the Author</h1>
+  <div class="about-block">
+    <p>Eileen Fuller spent more than two decades leading healthcare technology implementations, operations, client partnerships, and organizational change — work she loved, and work that quietly cost more than she could see at the time.</p>
+    <p>Over those years, she noticed a pattern that kept appearing in herself and in the people around her: the most capable people were often the ones losing the most ground internally. They adapted well, performed well, and fell further behind themselves.</p>
+    <p>That observation became a question she couldn't leave alone: what happens when the strategies that help people succeed begin disconnecting them from themselves? INTACT and the Biological Debt framework are what she found when she followed it.</p>
+    <p>Today she writes and speaks about the hidden cost of chronic adaptation — and about what it actually takes to find your way back to yourself, not as a project, but as a practice.</p>
+    <p>She lives in New Hampshire.</p>
+  </div>
+</article>
+
+<!-- NOTES -->
+<article class="section" id="notes">
+  <h1>Notes on Science &amp; Influence</h1>
+  <p>The ideas in this book didn't arrive fully formed. They emerged from years of lived experience — and from the researchers, philosophers, and practitioners whose work helped me understand what I had been through and why. What follows is not a bibliography. It is a reflection of the thinking that shaped my own.</p>
+  <p>The observations and practices in this book are informed by established research in nervous-system regulation, stress physiology, and decision-making under pressure. Rather than explaining theory in depth, the book focuses on lived application — how these principles show up in real work environments and real bodies.</p>
+  <p>This is not a textbook. It is a translation. The goal is to make decades of research usable in the moment you need it most.</p>
+
+  <h3>Key Areas of Influence</h3>
+
+  <div class="reset-item" style="margin-top: 16px;">
+    <p class="reset-item-name">Autonomic Nervous System Regulation</p>
+    <p>How the body shifts between threat and safety states, and why this happens faster than conscious thought.</p>
+  </div>
+  <div class="reset-item">
+    <p class="reset-item-name">Stress-Cycle Completion</p>
+    <p>Why unfinished stress accumulates in the body even after the stressor is gone — and what it takes to genuinely discharge it.</p>
+  </div>
+  <div class="reset-item">
+    <p class="reset-item-name">Cognitive Narrowing Under Pressure</p>
+    <p>How high-stakes environments literally narrow perception, limit options, and compress the felt sense of time.</p>
+  </div>
+  <div class="reset-item">
+    <p class="reset-item-name">Social Threat and Belonging</p>
+    <p>The nervous system responds to exclusion, status threat, and disapproval the same way it responds to physical danger.</p>
+  </div>
+  <div class="reset-item">
+    <p class="reset-item-name">Somatic Awareness as Choice</p>
+    <p>How reconnecting to physical sensation restores access to decision-making capacity that pressure temporarily shuts down.</p>
+  </div>
+  <div class="reset-item">
+    <p class="reset-item-name">Intersectionality and Stress Load</p>
+    <p>How identity — race, gender, class, disability — amplifies the biological cost of chronic adaptation in professional environments.</p>
+  </div>
+
+  <h3>Voices Worth Exploring</h3>
+  <p><strong>Nervous System &amp; Trauma:</strong> Stephen Porges (Polyvagal Theory), Bessel van der Kolk (how trauma lives in the body), Peter Levine (Somatic Experiencing).</p>
+  <p><strong>Stress, Burnout &amp; Biology:</strong> Emily Nagoski (burnout and stress-cycle completion), Andrew Huberman (neuroscience of stress and recovery).</p>
+  <p><strong>Mindfulness &amp; Presence:</strong> Sam Harris and the Waking Up app (meditation, mindfulness, and the practice of returning attention to direct experience).</p>
+  <p><strong>Philosophy &amp; Practice:</strong> Marcus Aurelius &amp; Epictetus (Stoic philosophy on the discipline of response), Buddhist teachings on presence (non-reactivity, impermanence, and returning attention to the body).</p>
+  <p class="small" style="margin-top: 24px; font-style: italic; color: var(--ink-soft);">A note on intersectionality: the stress load described in this book is not evenly distributed. Research in this area makes clear that chronic override is not simply a product of individual temperament or workplace culture — it is also shaped by structural factors including race, gender, class, and disability status. For some readers, the patterns described here carry an additional biological weight that deserves direct acknowledgment. This book cannot address that fully, but it does not pretend the playing field is level.</p>
+</article>
+
+</main>
+
+<footer>
+  <p class="footer-title">INTACT — Eileen Fuller</p>
+  <p>The Hidden Cost of Holding Everything Together</p>
+  <p style="margin-top: 12px;"><a href="mailto:eileen@eileenmfuller.com">eileen@eileenmfuller.com</a></p>
+  <p style="margin-top: 16px; font-size:0.72rem; opacity:0.6;">© 2026 Eileen Fuller. All rights reserved.</p>
+</footer>
+
+<script>
+  const menuBtn = document.getElementById('menuBtn');
+  const drawer = document.getElementById('drawer');
+  const backdrop = document.getElementById('drawerBackdrop');
+  const closeBtn = document.getElementById('drawerClose');
+
+  function openDrawer() {
+    drawer.classList.add('open');
+    backdrop.classList.add('open');
+    menuBtn.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDrawer() {
+    drawer.classList.remove('open');
+    backdrop.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+
+  menuBtn.addEventListener('click', openDrawer);
+  closeBtn.addEventListener('click', closeDrawer);
+  backdrop.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+
+  function goTo(id) {
+    var el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  document.addEventListener('click', function(e) {
+    var link = e.target.closest('a[href^="#"]');
+    if (link) {
+      e.preventDefault();
+      var id = link.getAttribute('href').slice(1);
+      if (drawer.classList.contains('open')) {
+        closeDrawer();
+        setTimeout(function() { goTo(id); }, 350);
+      } else {
+        goTo(id);
+      }
+    }
+  });
+
+  // Nav logo
+  var navLogo = document.querySelector('.nav-logo');
+  if (navLogo) {
+    navLogo.addEventListener('click', function(e) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+</script>
+
+</body>
+</html>
